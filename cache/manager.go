@@ -270,7 +270,7 @@ func (m *Manager) FetchUrl(ctx context.Context, url string, tryExtract bool) (*M
 		}
 		err = meta.MarshalTo(metaFileSlot)
 		if err != nil {
-			return nil,  &CacheError{
+			return nil, &CacheError{
 				Op:  "write meta data",
 				Err: err,
 				Url: url,
@@ -292,7 +292,9 @@ func (m *Manager) FetchUrl(ctx context.Context, url string, tryExtract bool) (*M
 	if (stage & StageExtract) != 0 {
 		res, err := m.extract(ctx, &meta)
 		if err != nil {
-			if errors.Is(err, extract.ErrUnsupportedFile) || errors.Is(err, extract.ErrUnsupportedFileType) {
+			if errors.Is(err, extract.ErrUnsupportedFile) ||
+				errors.Is(err, extract.ErrUnsupportedFileType) ||
+				errors.Is(err, extract.ErrNoExtractorFound) {
 				meta.FileType = FileTypeOther
 			} else {
 				return nil, err
@@ -324,7 +326,11 @@ type Meta struct {
 }
 
 func (m *Meta) LocalPath() string {
-	return filepath.Join(m.LocalCacheDir, "blobs", m.ExtractedHash.ToBlobPath(""))
+	if m.AlreadyExtracted() {
+		return filepath.Join(m.LocalCacheDir, "blobs", m.ExtractedHash.ToBlobPath(""))
+	} else {
+		return filepath.Join(m.LocalCacheDir, "blobs", m.FileHash.ToBlobPath(""))
+	}
 }
 
 func (m *Meta) filePath() string {

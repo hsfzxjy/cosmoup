@@ -8,18 +8,24 @@ import (
 type remotePackage struct {
 	name string
 	meta *cache.Meta
-	*localDirPackage
+	Pkg
 }
 
 func newRemotePackage(name string, meta *cache.Meta, d *speclang.Directive) (*remotePackage, error) {
-	rp, err := newLocalDirPackage(name, meta.LocalPath(), d)
-	if err != nil {
-		return nil, err
+	var pkg Pkg
+	if meta.AlreadyExtracted() {
+		var err error
+		pkg, err = newLocalDirPackage(name, meta.LocalPath(), d)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		pkg = newSingleScriptPackage(name, meta.LocalPath(), d)
 	}
 	return &remotePackage{
-		name:            name,
-		meta:            meta,
-		localDirPackage: rp,
+		name: name,
+		meta: meta,
+		Pkg:  pkg,
 	}, nil
 }
 

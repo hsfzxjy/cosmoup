@@ -11,7 +11,6 @@ type PkgEntry struct {
 	Path pkgs.VirtualPath
 }
 
-
 type OutputFile interface {
 	Content() ([]byte, error)
 	Mode() (fs.FileMode, error)
@@ -23,10 +22,10 @@ type SimpleOutputFile struct {
 }
 
 func NewSimpleOutputFile(content []byte, mode fs.FileMode) OutputFile {
-  return &SimpleOutputFile{
-    content: content,
-    mode:    mode,
-  }
+	return &SimpleOutputFile{
+		content: content,
+		mode:    mode,
+	}
 }
 
 func (f *SimpleOutputFile) Content() ([]byte, error) {

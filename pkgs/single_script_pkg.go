@@ -14,6 +14,14 @@ type singleScriptPackage struct {
 	directive *speclang.Directive
 }
 
+func newSingleScriptPackage(name, filePath string, d *speclang.Directive) *singleScriptPackage {
+	return &singleScriptPackage{
+		name:      name,
+		filePath:  filePath,
+		directive: d,
+	}
+}
+
 func (p *singleScriptPackage) Name() string { return p.name }
 
 func (p *singleScriptPackage) SourceDirective() *speclang.Directive { return p.directive }

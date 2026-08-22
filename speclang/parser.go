@@ -1,12 +1,24 @@
 package speclang
 
+import "strings"
+
 type ParseError struct {
 	p   *Parser
 	msg string
 	pos int
 }
 
-func newParseError(p *Parser, msg string) *ParseError {
+func newParseError(p *Parser, msg string, errToks ...Token) *ParseError {
+	if len(errToks) >= 2 {
+		panic("newParseError: too many error tokens")
+	}
+	if len(errToks) == 1 {
+		tok := errToks[0]
+		if tok.Start < 0 || tok.End > len(p.source) || tok.Start > tok.End {
+			panic("newParseError: invalid token position")
+		}
+		p.pos = tok.Start
+	}
 	return &ParseError{p: p, msg: msg, pos: p.pos}
 }
 
@@ -109,6 +121,7 @@ func (p *Parser) nextToken() (Token, error) {
 func (p *Parser) Parse() (*Script, error) {
 	// line format: verb object [arg1 arg2 ...]
 	var directives []*Directive
+	var variables = make(map[string]string)
 	for {
 		tok, err := p.nextToken()
 		if err != nil {
@@ -124,6 +137,9 @@ func (p *Parser) Parse() (*Script, error) {
 			continue
 		}
 		verb := tok
+		if verb.Kind != TK_NAME {
+			return nil, newParseError(p, "expected (unquoted) verb at start of line")
+		}
 
 		object, err := p.nextToken()
 		if err != nil {
@@ -148,9 +164,60 @@ func (p *Parser) Parse() (*Script, error) {
 			args = append(args, arg)
 		}
 
-		directives = append(directives, newDirective(p, verb, object, args))
+		// resolve and interpolate variables at parser stage
+		if tokenToString(p, verb) == "set" {
+			if len(args) != 1 {
+				return nil, newParseError(p, "expected syntax: set <var_name> <value>", verb)
+			}
+			variables[tokenToString(p, object)], err = interpolate(p, args[0], variables)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			objectString, err := interpolate(p, object, variables)
+			if err != nil {
+				return nil, err
+			}
+			var argsStrings = make([]string, len(args))
+			for i, arg := range args {
+				argString, err := interpolate(p, arg, variables)
+				if err != nil {
+					return nil, err
+				}
+				argsStrings[i] = argString
+			}
+			directives = append(directives, newDirective(p, verb, objectString, argsStrings))
+		}
+
 	}
 	return &Script{p, directives}, nil
+}
+
+func interpolate(p *Parser, tok Token, variables map[string]string) (string, error) {
+	s := tokenToString(p, tok)
+	var b strings.Builder
+	b.Grow(len(s))
+	for {
+		start := strings.Index(s, "${")
+		if start == -1 {
+			b.WriteString(s)
+			break
+		}
+		end := strings.IndexByte(s[start+2:], '}')
+		if end == -1 {
+			return "", newParseError(p, "unterminated variable reference", tok)
+		}
+		end += start + 2
+		varName := s[start+2 : end]
+		varValue, ok := variables[varName]
+		if !ok {
+			return "", newParseError(p, "undefined variable: "+varName, tok)
+		}
+		b.WriteString(s[:start])
+		b.WriteString(varValue)
+		s = s[end+1:]
+	}
+	return b.String(), nil
 }
 
 func (p *Parser) Pos(bytePos int) Pos {

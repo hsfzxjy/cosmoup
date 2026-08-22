@@ -93,15 +93,17 @@ func (e *PlanError) Error() string {
 }
 
 func (e *PlanError) Desc() *errprint.Desc {
+	var items []errprint.Item
+	if !e.planner.blockStack.IsEmpty() {
+		items = append(items, errprint.Item{
+			Text:   "",
+			Object: e.planner.blockStack.Top().curD,
+		})
+	}
 	return &errprint.Desc{
 		Error: e,
 		Text:  "Planner failed due to parsing error.",
-		Items: []errprint.Item{
-			{
-				Text:   "",
-				Object: e.planner.blockStack.Top().curD,
-			},
-		},
+		Items: items,
 	}
 }
 

@@ -8,16 +8,13 @@ type Directive struct {
 	Args   []string
 }
 
-func newDirective(p *Parser, verb, object Token, args []Token) *Directive {
+func newDirective(p *Parser, verb Token, object string, args []string) *Directive {
 	d := &Directive{
 		parser: p,
 		pos:    verb.Start,
 		Verb:   tokenToString(p, verb),
-		Object: tokenToString(p, object),
-		Args:   make([]string, len(args)),
-	}
-	for i, arg := range args {
-		d.Args[i] = tokenToString(p, arg)
+		Object: object,
+		Args:   args,
 	}
 	return d
 }
