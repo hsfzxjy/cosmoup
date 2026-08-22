@@ -31,7 +31,15 @@ type localDirPackage struct {
 }
 
 func newLocalDirPackage(name, dirPath string, d *speclang.Directive) (*localDirPackage, error) {
-	root, err := os.OpenRoot(dirPath)
+	absDirPath, err := filepath.Abs(dirPath)
+	if err != nil {
+		return nil, &pkgError{
+			Op:      "get absolute path of package directory",
+			PkgName: name,
+			Err:     err,
+		}
+	}
+	root, err := os.OpenRoot(absDirPath)
 	if err != nil {
 		return nil, &pkgError{
 			Op:      "open package directory",
@@ -41,7 +49,7 @@ func newLocalDirPackage(name, dirPath string, d *speclang.Directive) (*localDirP
 	}
 	return &localDirPackage{
 		name:      name,
-		dirPath:   dirPath,
+		dirPath:   absDirPath,
 		root:      root,
 		directive: d,
 	}, nil

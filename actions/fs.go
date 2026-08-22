@@ -37,6 +37,7 @@ func (f *SimpleOutputFile) Mode() (fs.FileMode, error) {
 }
 
 type WorkFS interface {
+	Alias(src, dst pkgs.VirtualPath) error
 	Copy(src PkgEntry, dst pkgs.VirtualPath) error
 	Link(src PkgEntry, dst pkgs.VirtualPath) error
 	WriteFile(file OutputFile, dst pkgs.VirtualPath) error

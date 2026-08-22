@@ -192,6 +192,7 @@ func (p *Planner) importPackage(ctx context.Context, pkgName string, fsOnly bool
 // Valid directives:
 // with <pkgName> [fs-only]
 // end with
+// alias <srcPath> <dstPath>
 // link <pkgName> <srcPath> <dstPath>
 // link <pkgName> <path> (shorthand for link <pkgName> <path> <path>)
 // copy <pkgName> <srcPath> <dstPath>
@@ -209,6 +210,7 @@ func init() {
 		"with":   (*Planner).planDirectiveWith,
 		"end":    (*Planner).planDirectiveEnd,
 		"link":   (*Planner).planDirectiveLink,
+		"alias":  (*Planner).planDirectiveAlias,
 		"copy":   (*Planner).planDirectiveCopy,
 		"exec":   (*Planner).planDirectiveExec,
 		"shexec": (*Planner).planDirectiveShexec,
@@ -292,6 +294,21 @@ func (p *Planner) parseFsDirectiveArgs(ctx context.Context, directive *speclang.
 		Src: srcPath,
 		Dst: dstPath,
 	}
+}
+
+func (p *Planner) planDirectiveAlias(ctx context.Context, directive *speclang.Directive) {
+	if len(directive.Args) != 1 {
+		p.throwf("directive 'alias' takes exactly two arguments, got %d", len(directive.Args))
+	}
+	src := directive.Object
+	dst := directive.Args[0]
+	srcPath := util.Must(pkgs.CanonicalizePath(src))
+	dstPath := util.Must(pkgs.CanonicalizePath(dst))
+	p.addAction(&actions.AliasAction{
+		Dst:       dstPath,
+		Src:       srcPath,
+		Directive: directive,
+	})
 }
 
 func (p *Planner) planDirectiveLink(ctx context.Context, directive *speclang.Directive) {

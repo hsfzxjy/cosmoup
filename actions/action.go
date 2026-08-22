@@ -14,6 +14,21 @@ type Action interface {
 	SourceDirective() *speclang.Directive
 }
 
+type AliasAction struct {
+	Dst       pkgs.VirtualPath
+	Src       pkgs.VirtualPath
+	Directive *speclang.Directive
+}
+
+func (a *AliasAction) DstPath() pkgs.VirtualPath            { return a.Dst }
+func (a *AliasAction) SourceDirective() *speclang.Directive { return a.Directive }
+func (a *AliasAction) Execute(workFS WorkFS) error {
+	return workFS.Alias(a.Src, a.Dst)
+}
+func (a *AliasAction) String() string {
+	return fmt.Sprintf("AliasAction{Dst: %q, Src: %q}", a.Dst, a.Src)
+}
+
 type LinkAction struct {
 	Dst       pkgs.VirtualPath
 	Src       pkgs.VirtualPath

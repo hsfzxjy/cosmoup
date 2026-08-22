@@ -70,6 +70,26 @@ func (w *workFSImpl) Copy(src actions.PkgEntry, dst pkgs.VirtualPath) error {
 	return nil
 }
 
+func (w *workFSImpl) Alias(src, dst pkgs.VirtualPath) error {
+	var err error
+	srcPath := filepath.Join(w.workDir, string(src))
+	dstPath := filepath.Join(w.workDir, string(dst))
+	if err := os.MkdirAll(filepath.Dir(dstPath), 0o755); err != nil {
+		return &workFSError{
+			Op:  "create directories for alias destination",
+			Err: err,
+		}
+	}
+	err = os.Symlink(srcPath, dstPath)
+	if err != nil {
+		return &workFSError{
+			Op:  "create symlink for alias action",
+			Err: err,
+		}
+	}
+	return nil
+}
+
 func (w *workFSImpl) Link(src actions.PkgEntry, dst pkgs.VirtualPath) error {
 	srcPath, err := src.FS.LocalAbsPath(src.Path)
 	if err != nil {

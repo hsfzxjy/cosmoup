@@ -28,14 +28,14 @@ func main() {
 	acts, err := planner.Plan(context.Background())
 	if err != nil {
 		errprint.Print(err, logger.Error, logger.Info)
-		return
+		os.Exit(1)
 	}
 	logger.Info(fmt.Sprintf("Planning completed, got %d actions to execute.", len(acts)))
 	logger.Info("Detecting conflicts among actions...")
 	err = actions.DetectConflicts(acts)
 	if err != nil {
 		errprint.Print(err, logger.Error, logger.Info)
-		return
+		os.Exit(1)
 	}
 	logger.Info("No conflicts detected among actions.")
 	logger.Info("Executing actions...")
@@ -44,7 +44,7 @@ func main() {
 	err = executor.Execute()
 	if err != nil {
 		errprint.Print(err, logger.Error, logger.Info)
-		return
+		os.Exit(1)
 	}
 	logger.Info("Execution completed successfully.")
 }

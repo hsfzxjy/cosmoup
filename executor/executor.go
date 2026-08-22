@@ -2,9 +2,11 @@ package executor
 
 import (
 	"fmt"
+	"path/filepath"
 
 	"github.com/hsfzxjy/cosmoup/actions"
 	"github.com/hsfzxjy/cosmoup/errprint"
+	"github.com/hsfzxjy/cosmoup/util"
 )
 
 type Executor struct {
@@ -41,7 +43,7 @@ func (e *ExecuteError) Desc() *errprint.Desc {
 func NewExecutor(actions []actions.Action, workDir string) *Executor {
 	return &Executor{
 		actions: actions,
-		workDir: workDir,
+		workDir: util.Must(filepath.Abs(workDir)),
 	}
 }
 
