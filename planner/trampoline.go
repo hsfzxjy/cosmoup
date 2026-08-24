@@ -26,7 +26,7 @@ else
 		# Linux / other BSDs
 		__APE="${__APE}.elf"
 fi
-
+export GCC_EXEC_PREFIX="${__DIR}/foo/bar/"
 exec "${__DIR}/bin/${__APE}" "{{ EXE }}" "$@"
 `
 
